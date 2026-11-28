@@ -1,28 +1,36 @@
 import mongoose from "mongoose";
 
+
 const msgSchema = new mongoose.Schema({
-    sendroles: {
+
+    conversationid: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "chatmodel",
+        required: true
+    },
+    sender: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "UserModel",
+        required: true
+    },
+    content: {
         type: String,
         required: true
     },
-    recivrole: {
+    type: {
         type: String,
-        required: true
-    },
-    messages: {
-        type: String,
-        required: true
-    },
-    createdAt: {
-        type: Date,
-        default: Date.now
+        enum: ["text", "image", "video", "file"],
+        default: "text"
     },
     status: {
         type: String,
         enum: ["sent", "delivered", "read"],
         default: "sent"
     }
-})
+},
+    {
+        timestamps: true
+    })
 
 
 const Msgmodel = mongoose.model("Msgmodel", msgSchema, "MessageDB")
