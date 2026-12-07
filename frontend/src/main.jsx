@@ -11,6 +11,6 @@ import { ChatRouter } from './components/approuter.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <ChatRouter/>
+  <ChatRouter/>
   </StrictMode>,
 )

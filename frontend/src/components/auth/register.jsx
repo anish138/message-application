@@ -1,14 +1,21 @@
 
 import { useFormik } from "formik";
-import axios from "axios";
+import API from "../../api/axiosinstance";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 
 export function Register() {
 
-    const [eye, setEye] = useState(false)
+    const navigate = useNavigate();
 
+    const [eye, setEye] = useState(false);
+    const [loadding, setLoadding] = useState(false);
+    const [limit, setLimit] = useState({});
+    const [Regex,setRegex] = useState({})
+
+    console.log(Regex);
 
     const formik = useFormik({
         initialValues: {
@@ -22,14 +29,33 @@ export function Register() {
 
             try {
 
-                const response = await axios.post("http://localhost:3030/register", values);
+                setLoadding(true);
+
+                const response = await API.post("/register", values);
+
+                console.log(response.data,"hello");
 
                 resetForm();
 
+                navigate("/chat", { replace: true });
+
             } catch (error) {
 
-                console.log(error.response?.data || error.message);
+                if (!error.response) {
+                    alert("Network Error Pleass Try Again")
+                } else if (error.response?.status === 429) {
+                    setLimit({ message: error.response.data.message })
+                } else if (error.response?.status === 400) {
+                        setRegex({message:error.response.data.message})
+                } else if (error.response) {
+                    alert(error.response.data.message)
+                } else {
+                    alert("server error")
+                }
 
+            }
+            finally {
+                setLoadding(false);
             }
 
         }

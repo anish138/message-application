@@ -11,7 +11,10 @@ import { ChatWindow } from "./chat/conversation/chatwindow";
 import { SearchUsers } from "./chat/sidebar/searchusers";
 import { Sidebar } from "./chat/sidebar/sidebar";
 import { SidebarHeader } from "./chat/sidebar/sidebarheader";
-
+import { ChatHeader } from "./chat/conversation/chatheader";
+import { MessageBubble } from "./chat/conversation/messagebubble";
+import { MessageInput } from "./chat/conversation/messageInput";
+import { MessageList } from "./chat/conversation/messageList";
 
 export function ChatRouter() {
 
@@ -35,6 +38,10 @@ export function ChatRouter() {
                     <Route path="/searchuser" element={<SearchUsers />} />
                     <Route path="/sidebar" element={<Sidebar />} />
                     <Route path="/sidebarheader" element={<SidebarHeader />} />
+                    <Route path="/chatheader" element={<ChatHeader />} />
+                    <Route path="messagebuble" element={<MessageBubble />} />
+                    <Route path="messageinput" element={<MessageInput />} />
+                    <Route path="messagelist" element={<MessageList />} />
                 </Routes>
             </BrowserRouter>
         </div>

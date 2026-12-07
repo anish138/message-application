@@ -1,19 +1,17 @@
 import jwt from "jsonwebtoken";
 
-const accessverify = async (res,req,next) => {
+const accessverify = async (req,res, next) => {
 
-    try{
-        const authHeader = req.headers["authorization"]
+    try {
+        const tokencookie = req.cookies.acctoken
 
-        const token = authHeader.split(' ')[1];
-
-        if(!token){
-            return res.status(401).json({message:"access token missing"})
+        if (!tokencookie) {
+            return res.status(401).json({ message: "access token missing" })
         }
 
-        jwt.verify(token,process.env.ACCESS_SECRET_KEY,(error,decoded)=>{
-            if(error){
-                return res.status(400).json({message:"invalid expire token"})
+        jwt.verify(tokencookie, process.env.ACCESS_SECRET_KEY, (error, decoded) => {
+            if (error) {
+                return res.status(401).json({ message: "invalid expire token" })
             }
 
             req.user = decoded
@@ -21,35 +19,38 @@ const accessverify = async (res,req,next) => {
             next()
         })
     }
-    catch(error){
-        return res.status(500).json({message:error.message})
+    catch (error) {
+        return res.status(500).json({ message: error.message })
     }
 }
 
 
-const refreshverify = async (req,res,next) => {
+const refreshverify = async (req, res, next) => {
 
-    try{
-        const tokencookie = req.cookies.token
+    try {
+        const tokencookie = req.cookies.reftoken
 
-        if(!tokencookie){
-            return res.status(409).json({message:"unathorized token"})
+        if (!tokencookie) {
+            return res.status(401).json({ message: "missing refresh token" })
         }
 
-        jwt.verify(tokencookie,process.env.REFRESH_SECRET_KEY,(error,decoded)=>{
-            if(error){
-                return res.status(400).json({message:"invalid expire token"})
+        jwt.verify(tokencookie, process.env.REFRESH_SECRET_KEY, (error, decoded) => {
+            if (error) {
+                return res.status(400).json({ message: "invalid expire token" })
             }
+
+
+            console.log(decoded);
 
             req.user = decoded
 
             next()
         })
     }
-    catch(error){
-        return res.status(500).json({message:error.message})
+    catch (error) {
+        return res.status(500).json({ message: error.message })
     }
 }
 
 
-export  {accessverify,refreshverify}
+export { accessverify, refreshverify }

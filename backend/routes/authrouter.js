@@ -1,11 +1,12 @@
 import express from "express";
 import { Loginuser,Registeruser,logoutuser } from "../controllers/authcontroller.js";
+import { Loginlimit,RegisterLimit } from "../middleware/ratlimitter.js";
 
 const authroute = express.Router();
 
-authroute.post("/users",Loginuser);
+authroute.post("/login",Loginlimit,Loginuser);
 
-authroute.post("/register",Registeruser);
+authroute.post("/register",RegisterLimit,Registeruser);
 
 authroute.post("/logout",logoutuser)
 

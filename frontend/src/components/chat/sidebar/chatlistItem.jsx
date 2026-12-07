@@ -1,8 +1,14 @@
 
-export function ChatListItem({ user }) {
+export function ChatListItem({ user, active, onClick }) {
 
     return (
-        <div className="d-flex align-items-center p-3 border-bottom">
+        <button
+            type="button"
+            onClick={onClick}
+            className={`d-flex align-items-center w-100 p-3 border-0 border-bottom text-start ${
+                active ? "bg-light" : "bg-white"
+            }`}
+        >
 
             {/* User Image */}
             <img
@@ -16,34 +22,20 @@ export function ChatListItem({ user }) {
             {/* User Details */}
             <div className="flex-grow-1 overflow-hidden">
 
-                <div className="d-flex justify-content-between">
+                <h6 className="mb-1 text-truncate">
+                    {user.name}
+                </h6>
 
-                    <h6 className="mb-1 text-truncate">
-                        {user.name}
-                    </h6>
-
-                    <small className="text-muted">
-                        {user.time}
-                    </small>
-
-                </div>
-
-                <div className="d-flex justify-content-between align-items-center">
-
-                    <small className="text-muted text-truncate">
-                        {user.message}
-                    </small>
-
-                    {user.unread > 0 && (
-                        <span className="badge bg-success rounded-pill ms-2">
-                            {user.unread}
-                        </span>
-                    )}
-
-                </div>
+                <small className="text-muted">
+                    {user.status}
+                </small>
 
             </div>
 
-        </div>
+            {active && (
+                <i className="bi bi-check-circle-fill text-success"></i>
+            )}
+
+        </button>
     );
 }

@@ -1,27 +1,27 @@
-import { refreshverify } from "../middleware/jwtverify.js"
 import { accesstoken } from "../utils/genratetoken.js"
 
 
 const refresAccessToken = async (req, res) => {
 
-    try {
-      const token =   await refreshverify()
+  try {
 
-      console.log("return refreshverify",token)
+    const DecodedData = req.user
 
-      if(!token){
-        return res.status(403).json({message:"invalid refresh token"})
-      }
+    console.log("return refreshverify", DecodedData)
 
-      const asctoken =   await accesstoken(token.id,token.email)
-
-      console.log("refresAccessToken",asctoken)
-
-      return res.status(200).json({mesage:"new token create successfully",token:asctoken})
+    if (!DecodedData) {
+      return res.status(401).json({ message: " refresh token missing" })
     }
-    catch (error) {
-        return res.status(500).json({message:error.mesage})
-    }
+
+    const acctoken = await accesstoken(DecodedData.id, DecodedData.email)
+
+    res.cookie("acctoken", acctoken, { httpOnly: true, secure: true, sameSite: "none" })
+
+    return res.status(200).json({ message: "Access token refreshed successfully" })
+  }
+  catch (error) {
+    return res.status(500).json({ message: error.message })
+  }
 }
 
 export default refresAccessToken

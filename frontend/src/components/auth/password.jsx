@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 
 export function Password() {
     
@@ -41,12 +42,12 @@ export function Password() {
                     </form>
 
                     <div className="text-center mt-4">
-                        <a
-                            href="/mainroute/login"
+                        <Link
+                            to="/mainroute/login"
                             className="text-decoration-none fw-semibold"
                         >
                             Back to Login
-                        </a>
+                        </Link>
                     </div>
 
                 </div>

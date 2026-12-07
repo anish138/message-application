@@ -8,7 +8,7 @@ const accesstoken = async (id, email) => {
             email: email
         }
 
-        return await jwt.sign(payload, process.env.ACCESS_SECRET_KEY, { expiresIn: "15m" })
+        return  jwt.sign(payload, process.env.ACCESS_SECRET_KEY, { expiresIn: "1m" })
 
     }
     catch (error) {
@@ -26,7 +26,7 @@ const refreshtoken = async (id, email) => {
             email: email
         }
 
-        return await jwt.sign(payload, process.env.REFRESH_SECRET_KEY, { expiresIn: "7d" })
+        return  jwt.sign(payload, process.env.REFRESH_SECRET_KEY, { expiresIn: "7d" })
 
     }
     catch (error) {

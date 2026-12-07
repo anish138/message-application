@@ -1,10 +1,18 @@
-import chatmodel from "../models/chatmodel"
+import chatmodel from "../models/chatmodel.js"
 
- export const createChat = async (req, res) => {
+const createChat = async (req, res) => {
 
     try {
 
-        const { senderId, receiverId } = req.body;
+        const senderId = req.user.id;
+
+        const { receiverId } = req.body;
+
+        if (!receiverId) {
+            return res.status(400).json({
+                message: "receiver id required"
+            });
+        }
 
         if (!senderId || !receiverId) {
             return res.status(400).json({
@@ -57,10 +65,40 @@ import chatmodel from "../models/chatmodel"
 
 
 
-const getUserChat = async()=>{
+const getUserChat = async (req, res) => {
 
-}
+    try {
 
-const getSingleChat = async()=>{
+        const userId = req.user.id;
 
-}
+        const chats = await chatmodel
+            .find({
+                participants: userId
+            })
+            .populate("participants", "-password")
+            .populate("lastmessage");
+
+        if (!chats.length) {
+            return res.status(404).json({
+                message: "No chats found"
+            });
+        }
+
+        return res.status(200).json({
+            message: "Chats fetched successfully",
+            data: chats
+        });
+
+    } catch (error) {
+
+        return res.status(500).json({
+            message: error.message
+        });
+
+    }
+
+};
+
+
+
+export { createChat, getUserChat }

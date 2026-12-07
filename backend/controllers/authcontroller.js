@@ -27,7 +27,9 @@ const Registeruser = async (req, res) => {
 
         const emailregex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
-        const passwordregex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+        const passwordregex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/; 
+
+        console.log(trimname,trimusername,trimemail,password)
 
         if (trimname.length < 3) {
             error.nameerr = "name must be 3 charecter atlest"
@@ -45,31 +47,32 @@ const Registeruser = async (req, res) => {
             error.passerr = "Password must be at least 8 characters long and include an uppercase letter, a lowercase letter, a number, and a special character"
         }
 
-        if (Object.keys(error) > 0) {
+        if (Object.keys(error).length > 0) {
             return res.status(400).json({ message: error })
         }
-
+        
         const hashpassword = await hashingpassword(password)
 
-        console.log("hashpassword",hashpassword)
+        console.log(hashpassword)
 
         const users = await UserModel.create({ name: name, username: username, email: email, password: hashpassword })
 
+        console.log(users)
         if (!users) {
-            return res.status(400).json({ message: "invalid request" })
+            return res.status(404).json({ message: "invalid request" })
         }
 
         const asctoken = await accesstoken(users._id, users.email)
 
-        console.log("acccess token",asctoken)
-
         const reftoken = await refreshtoken(users._id, users.email)
 
-        console.log("refresh",reftoken)
+        console.log(users._id, users.username, reftoken,asctoken)
 
-        setcookies(res, users._id, users.username, reftoken)
+        setcookies(res, users._id, users.username, reftoken,asctoken)
 
-        return res.status(200).json({ message: "Register successfully", token: asctoken })
+        
+
+        return res.status(200).json({ message: "Register successfully" }) 
     }
     catch (error) {
         return res.status(400).json({ message: error.message })
@@ -86,25 +89,28 @@ const Loginuser = async (req, res) => {
             return res.status(404).json({ message: "all field are required" })
         }
 
-        const users = await UserModel.findOne({ email: email });
+        const emailtrim = email.trim()
 
-        await comparehash(password, users.password);
+        const users = await UserModel.findOne({ email: emailtrim });
 
         if (!users) {
-            return res.status(404).json({ message: "user is not found" })
+            return res.status(404).json({ message: "invalid email" })
         }
+
+         const chek =   await comparehash(password, users.password);
+
+         if(!chek){
+            return res.status(401).json({message:"invalid passsword"})
+         }
+
 
         const asctoken = await accesstoken(users._id, users.email)
 
-         console.log("acc",asctoken)
-
         const reftoken = await refreshtoken(users._id, users.email)
 
-         console.log("ref",reftoken)
+        setcookies(res, users._id, users.username, reftoken,asctoken);
 
-        setcookies(res, users._id, users.username, reftoken);
-
-        return res.status(201).json({ message: "User Login successfully", token: asctoken })
+        return res.status(201).json({ message: "User Login successfully" })
     }
     catch (error) {
         return res.status(400).json({ message: error.message })
@@ -114,9 +120,7 @@ const Loginuser = async (req, res) => {
 const logoutuser = async (req, res) => {
 
     try {
-        const refresh = req.cookies.token
-
-        console.log(refresh)
+        const refresh = req.cookies.reftoken
 
         if (refresh){
             await deletecookie(res)

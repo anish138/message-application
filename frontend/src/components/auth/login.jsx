@@ -1,17 +1,37 @@
 
 import { useFormik } from "formik";
-import axios from "axios";
+import API from "../../api/axiosinstance.js";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useEffect } from "react";
 
 export function Login() {
 
+    const [eye, setEye] = useState(false);
+    const [loadding, setLoadding] = useState(false);
+    const [timer, setTimer] = useState(0);
+    const [limitmsg, setLimitmsg] = useState({});
+    
 
-    const [eye, setEye] = useState(false)
-    const [loadding, setLoadding] = useState(false)
+    const navigate = useNavigate();
 
-    const navigate = useNavigate()
+    useEffect(() => {
+        if (timer <= 0) return;
+
+        const interval = setInterval(() => {
+            setTimer(prev => prev - 1)
+        }, 1000)
+
+        return () => clearInterval(interval)
+
+    }, [timer])
+
+    const minutes = Math.floor(timer / 60)
+
+    const second = timer % 60;
+
+
 
     const formik = useFormik({
         initialValues: {
@@ -23,21 +43,32 @@ export function Login() {
 
             try {
 
-                setLoadding(true)
+                setLoadding(true);
 
-                const response = await axios.post("http://localhost:3030/users", values, { withCredentials: true });
+                const response = await API.post("/login", values);
+
+                console.log(response.data)
 
                 resetForm();
 
-                useNavigate("/register");
+                navigate("/chat", { replace: true });
 
             } catch (error) {
 
-                console.log(error.response?.data || error.message);
+                if (!error.response) {
+                    alert("Network Error Pleass Try Again")
+                } else if (error.response?.status === 429) {
+                    setLimitmsg({ message: error?.response?.data?.message?.error || "to many request pleass try agin " });
+                    setTimer(900)
+                } else if (error.response) {
+                    alert(error.response.data.message)
+                } else {
+                    alert("server error")
+                }
 
             }
-            finally{
-                setLoadding(true)
+            finally {
+                setLoadding(false)
             }
         }
     });
@@ -118,10 +149,29 @@ export function Login() {
                         {/* Login Button */}
                         <button
                             type="submit"
-                            className="btn btn-primary w-100 py-2"
-
+                            className="btn btn-primary w-100 py-2 fw-semibold"
+                            disabled={loadding || timer > 0}
                         >
-                            Login
+                            {loadding ? (
+                                <>
+                                    <span
+                                        className="spinner-border spinner-border-sm me-2"
+                                        role="status"
+                                        aria-hidden="true"
+                                    ></span>
+                                    Loading...
+                                </>
+                            ) : timer > 0 ? (
+                                <>
+                                    <span className="bi bi-clock me-2"></span>
+                                    {limitmsg.message} ({minutes}:{String(second).padStart(2,"0")})
+                                </>
+                            ) : (
+                                <>
+                                    <span className="bi bi-box-arrow-in-right me-2"></span>
+                                    Login
+                                </>
+                            )}
                         </button>
 
                     </form>
