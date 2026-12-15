@@ -1,132 +1,224 @@
-import { socket } from "../../socket/socket";
 import API from "../../api/axiosinstance";
-import { useState, useEffect } from "react";
+import { useEffect, useState, createContext, useContext } from "react";
 import { Sidebar } from "./sidebar/sidebar";
 import { ChatWindow } from "./conversation/chatwindow";
+import { LoginContext } from "../routes/approuter";
+import socket from "../../socket/socket";
 
+const ChatContext = createContext();
 
-const initialMessages = {
-    1: [
-        {
-            id: 1,
-            text: "Hello Anish! How are you?",
-            time: "10:30 AM",
-            sender: "other"
-        },
-        {
-            id: 2,
-            text: "I am good. What about you?",
-            time: "10:31 AM",
-            sender: "me"
-        }
-    ],
-
-    2: [
-        {
-            id: 3,
-            text: "Hey Anish!",
-            time: "09:45 AM",
-            sender: "other"
-        },
-        {
-            id: 4,
-            text: "How is your project going?",
-            time: "09:46 AM",
-            sender: "other"
-        }
-    ],
-
-    3: [
-        {
-            id: 5,
-            text: "Send me the documents.",
-            time: "Yesterday",
-            sender: "other"
-        }
-    ],
-
-    4: []
-};
+export default ChatContext;
 
 export function ChatLayout() {
 
+    const { LoginUserId } = useContext(LoginContext);
+
+    console.log(LoginUserId)
+
     const [users, setUsers] = useState([]);
 
-    console.log(users)
+    const [selectedUser, setSelectedUser] = useState(null);
 
-    const [selectedUser, setSelectedUser] = useState(users);
+    const [currentChat, setCurrentChat] = useState(null);
 
-    const [conversations, setConversations] = useState(initialMessages);
+    const [messages, setMessages] = useState([]);
 
+    const [apiupdate, setApiUpdate] = useState(true);
 
-    useEffect(() => {
-        const fetchUsers = async () => {
+    const [onlineusers, setOnlineusers] = useState([])
 
-            try {
-                const response = await API.get("/users");
-                setUsers(response?.data?.users);
-                console.log(response?.data?.users)
+    // Load Users
+
+    const fetchUsers = async () => {
+
+        try {
+
+            const response = await API.get("/users");
+
+            setUsers(response.data?.data);
+
+        }
+        catch (error) {
+
+            console.log(error);
+
+        }
+    };
+
+    // User Select
+
+    const handleSelectUser = async (user) => {
+
+        try {
+
+            setSelectedUser(user);
+
+            const response = await API.post("/chat", { receiverId: user._id });
+
+            setCurrentChat(response.data.data);
+
+        }
+        catch (error) {
+
+            if (error.response?.status === 400) {
+
+                alert(error.response.data.message);
+
             }
-            catch (error) {
-                console.log(error?.response?.data?.messages)
+            else {
+                alert("server error");
             }
-        };
-        fetchUsers();
-    }, []);
 
-    // Send Message
-    const sendMessage = (text) => {
-
-        const newMessage = {
-            id: Date.now(),
-            text: text,
-            time: new Date().toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit"
-            }),
-            sender: "me"
-        };
-
-        setConversations((prev) => ({
-            ...prev,
-
-            [selectedUser?.id]: [
-                ...(prev[selectedUser?.id] || []),
-                newMessage
-            ]
-        }));
+        }
 
     };
 
+    // Load Messages
+
+    useEffect(() => {
+
+        if (!currentChat?._id) return;
+
+        const fetchMessages = async () => {
+
+            try {
+
+                const response = await API.get(`/msg/${currentChat._id}`);
+
+                setMessages(response.data.data);
+
+            }
+            catch (error) {
+
+                console.log(error);
+
+            }
+
+        };
+
+        fetchMessages();
+
+    }, [currentChat, apiupdate]);
+
+    // Send Message
+
+    const sendMessage = async (text) => {
+
+        try {
+
+            if (!currentChat?._id) return;
+
+            const response = await API.post("/msg",
+                {
+                    conversationid: currentChat._id,
+                    content: text,
+                    type: "text"
+                }
+            );
+
+            setMessages((prev) => [...prev, response.data.data]);
+
+        }
+        catch (error) {
+
+            console.log(error);
+
+        }
+
+    };
+
+    // Socket Connect
+
+    useEffect(() => {
+
+        if (!LoginUserId) return;
+
+        socket.connect();
+
+        const handleConnect = () => {
+
+            console.log("Socket Connected", socket.id);
+
+            fetchUsers();
+
+            socket.emit("join", LoginUserId);
+
+        };
+
+        socket.on("connect", handleConnect);
+
+        return () => {
+
+            socket.off("connect", handleConnect);
+
+            socket.disconnect();
+
+        };
+
+    }, [LoginUserId]);
+
+    // Receive Message
+
+    useEffect(() => {
+
+        const handleReceiveMessage = (message) => {
+
+            console.log("Message Received", message);
+
+            setMessages((prev) => [...prev, message]);
+
+        };
+
+        socket.on("receive-message", handleReceiveMessage);
+
+        return () => {
+
+            socket.off("receive-message", handleReceiveMessage);
+
+        };
+
+    }, []);
+
+
+    useEffect(() => {
+
+        const handleonlineusers = (users) => {
+
+            setOnlineusers(users)
+        }
+
+        socket.on("online-users", handleonlineusers)
+
+        return () => {
+            socket.off("online-users", handleonlineusers)
+        }
+    })
+
     return (
+
         <div className="container-fluid vh-100 bg-light p-0">
 
-            <div className="row g-0 h-100">
+            <ChatContext.Provider value={{ users, selectedUser, currentChat, messages, sendMessage, handleSelectUser, LoginUserId, setApiUpdate,onlineusers }} >
 
-                {/* Sidebar */}
-                <div className="col-md-4 col-lg-4 col-xl-3 border-end bg-white">
+                <div className="row g-0 h-100">
 
-                    <Sidebar
-                        users={users}
-                        selectedUser={selectedUser}
-                        onSelectUser={setSelectedUser}
-                    />
+                    <div className="col-md-4 col-lg-4 col-xl-3 border-end bg-white">
 
-                </div>
+                        <Sidebar />
 
-                {/* Chat Window */}
-                <div className="col-md-8 col-lg-8 col-xl-9">
+                    </div>
 
-                    <ChatWindow
-                        selectedUser={selectedUser}
-                        messages={conversations[selectedUser?.id] || []}
-                        onSendMessage={sendMessage}
-                    />
+                    <div className="col-md-8 col-lg-8 col-xl-9">
+
+                        <ChatWindow />
+
+                    </div>
 
                 </div>
 
-            </div>
+            </ChatContext.Provider>
 
         </div>
+
     );
 }

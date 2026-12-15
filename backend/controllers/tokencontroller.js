@@ -7,8 +7,6 @@ const refresAccessToken = async (req, res) => {
 
     const DecodedData = req.user
 
-    console.log("return refreshverify", DecodedData)
-
     if (!DecodedData) {
       return res.status(401).json({ message: " refresh token missing" })
     }

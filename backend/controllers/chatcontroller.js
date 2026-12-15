@@ -8,6 +8,7 @@ const createChat = async (req, res) => {
 
         const { receiverId } = req.body;
 
+
         if (!receiverId) {
             return res.status(400).json({
                 message: "receiver id required"
@@ -20,11 +21,8 @@ const createChat = async (req, res) => {
             });
         }
 
-
-        if (senderId === receiverId) {
-            return res.status(400).json({
-                message: "you cannot chat with yourself"
-            });
+        if(senderId === receiverId){
+            return res.status(400).json({message:"connot chat with you"})
         }
 
 
@@ -34,6 +32,8 @@ const createChat = async (req, res) => {
                 $all: [senderId, receiverId]
             }
         });
+
+        
 
         if (existingChat) {
             return res.status(200).json({

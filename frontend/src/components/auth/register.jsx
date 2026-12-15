@@ -5,8 +5,12 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 
+import { useContext } from "react";
+import { LoginContext } from "../routes/approuter";
 
 export function Register() {
+
+    const {LoginUserId,setLoginUserId} = useContext(LoginContext)
 
     const navigate = useNavigate();
 
@@ -14,8 +18,6 @@ export function Register() {
     const [loadding, setLoadding] = useState(false);
     const [limit, setLimit] = useState({});
     const [Regex,setRegex] = useState({})
-
-    console.log(Regex);
 
     const formik = useFormik({
         initialValues: {
@@ -33,7 +35,9 @@ export function Register() {
 
                 const response = await API.post("/register", values);
 
-                console.log(response.data,"hello");
+                setLoginUserId(response.data?.data);
+
+                 localStorage.setItem("loggeduserid",response.data?.data);
 
                 resetForm();
 

@@ -4,8 +4,12 @@ import { ChatHeader } from "./chatheader";
 import { MessageList } from "./messageList";
 import { MessageInput } from "./messageInput";
 
+import { useContext } from "react";
+import ChatContext from "../chatlayout";
 
-export function ChatWindow({ selectedUser, messages, onSendMessage }) {
+export function ChatWindow() {
+
+    const {selectedUser} = useContext(ChatContext)
 
     if (!selectedUser) {
         return (
@@ -20,11 +24,11 @@ export function ChatWindow({ selectedUser, messages, onSendMessage }) {
     return (
         <div className="d-flex flex-column vh-100 bg-light">
 
-            <ChatHeader user={selectedUser} />
+            <ChatHeader  />
 
-            <MessageList messages={messages} />
+            <MessageList  />
 
-            <MessageInput onSend={onSendMessage} />
+            <MessageInput/>
 
         </div>
     );

@@ -3,7 +3,8 @@ import { SidebarHeader } from "./sidebarheader";
 import { SearchUsers } from "./searchusers";
 import { ChatList } from "./chatlist";
 
-export function Sidebar({ users, selectedUser, onSelectUser }) {
+
+export function Sidebar() {
 
     return (
         <div className="d-flex flex-column vh-100 bg-white">
@@ -12,11 +13,7 @@ export function Sidebar({ users, selectedUser, onSelectUser }) {
 
             <SearchUsers />
 
-            <ChatList
-                users={users}
-                selectedUser={selectedUser}
-                onSelectUser={onSelectUser}
-            />
+            <ChatList/>
 
         </div>
     );

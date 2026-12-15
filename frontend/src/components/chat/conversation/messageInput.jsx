@@ -1,9 +1,15 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useContext } from "react";
+import ChatContext from "../chatlayout";
+import socket from "../../../socket/socket";
 
-export function MessageInput({ onSend }) {
+export function MessageInput() {
+
+    const { sendMessage } = useContext(ChatContext);
 
     const [message, setMessage] = useState("");
+
 
     const handleSubmit = (e) => {
 
@@ -11,11 +17,13 @@ export function MessageInput({ onSend }) {
 
         if (!message.trim()) return;
 
-        onSend(message);
+        sendMessage(message);
 
         setMessage("");
-
+        
     };
+
+    socket.emit("user-type",)
 
     return (
         <div className="p-3 bg-white border-top">

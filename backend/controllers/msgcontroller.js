@@ -10,11 +10,7 @@ const sendMessage = async (req, res) => {
 
         const senderId = req.user.id;
 
-        const {
-            conversationid,
-            content,
-            type
-        } = req.body;
+        const { conversationid,content,type} = req.body;
 
         if (!conversationid || !content) {
             return res.status(400).json({
@@ -24,7 +20,6 @@ const sendMessage = async (req, res) => {
 
         const chat = await chatmodel.findById(conversationid);
 
-        console.log(chat)
 
         if (!chat) {
             return res.status(404).json({
@@ -39,27 +34,15 @@ const sendMessage = async (req, res) => {
             type: type || "text"
         });
 
-        await chatmodel.findByIdAndUpdate(
-            conversationid,
-            {
-                lastmessage: message._id
-            }
-        );
+        await chatmodel.findByIdAndUpdate(conversationid, {lastmessage: message._id });
 
-        const receiverId = chat.participants.find(
-            (id) =>
-                id.toString() !== senderId.toString()
-        );
+        const receiverId = chat.participants.find((id) =>id.toString() !== senderId.toString());
 
-        const receiverSocketId =
-            onlineUsers.get(receiverId.toString());
+        const receiverSocketId = onlineUsers.get(receiverId.toString());
 
         if (receiverSocketId) {
 
-            io.to(receiverSocketId).emit(
-                "receive-message",
-                message
-            );
+            io.to(receiverSocketId).emit("receive-message",message);
 
         }
 

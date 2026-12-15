@@ -8,7 +8,7 @@ const accesstoken = async (id, email) => {
             email: email
         }
 
-        return  jwt.sign(payload, process.env.ACCESS_SECRET_KEY, { expiresIn: "1m" })
+        return  jwt.sign(payload, process.env.ACCESS_SECRET_KEY, { expiresIn: "15m" })
 
     }
     catch (error) {

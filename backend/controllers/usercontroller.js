@@ -7,14 +7,12 @@ import { deletecookie } from "./cookiecontroller.js";
 const getusers = async (req, res) => {
 
     try {
-        const users = await UserModel.find().select("-password");
-
-        console.log(users)
+        const users = await UserModel.find().select("-password")
 
         if (!users.length) {
             return res.status(404).json({ message: "data is not found" });
         }
-
+        
         return res.status(200).json({ message: "data get successfully", data: users });
     }
     catch (error) {

@@ -29,8 +29,6 @@ const Registeruser = async (req, res) => {
 
         const passwordregex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/; 
 
-        console.log(trimname,trimusername,trimemail,password)
-
         if (trimname.length < 3) {
             error.nameerr = "name must be 3 charecter atlest"
         }
@@ -53,11 +51,10 @@ const Registeruser = async (req, res) => {
         
         const hashpassword = await hashingpassword(password)
 
-        console.log(hashpassword)
-
         const users = await UserModel.create({ name: name, username: username, email: email, password: hashpassword })
 
-        console.log(users)
+       
+        
         if (!users) {
             return res.status(404).json({ message: "invalid request" })
         }
@@ -66,13 +63,11 @@ const Registeruser = async (req, res) => {
 
         const reftoken = await refreshtoken(users._id, users.email)
 
-        console.log(users._id, users.username, reftoken,asctoken)
-
         setcookies(res, users._id, users.username, reftoken,asctoken)
 
         
 
-        return res.status(200).json({ message: "Register successfully" }) 
+        return res.status(200).json({ message: "Register successfully",data:users._id }) 
     }
     catch (error) {
         return res.status(400).json({ message: error.message })
@@ -110,7 +105,7 @@ const Loginuser = async (req, res) => {
 
         setcookies(res, users._id, users.username, reftoken,asctoken);
 
-        return res.status(201).json({ message: "User Login successfully" })
+        return res.status(201).json({ message: "User Login successfully",data:users._id })
     }
     catch (error) {
         return res.status(400).json({ message: error.message })
@@ -120,7 +115,7 @@ const Loginuser = async (req, res) => {
 const logoutuser = async (req, res) => {
 
     try {
-        const refresh = req.cookies.reftoken
+        const refresh = req.cookies.reftoken || "";
 
         if (refresh){
             await deletecookie(res)

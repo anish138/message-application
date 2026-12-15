@@ -23,6 +23,8 @@ const initializeSocket = (server) => {
 
             console.log("Online Users :", onlineUsers);
 
+            io.emit("online-users", [...onlineUsers.keys()])
+
         });
 
         socket.on("disconnect", () => {
@@ -37,6 +39,7 @@ const initializeSocket = (server) => {
                 }
 
             }
+            io.emit("online-users", [...onlineUsers.keys()])
 
             console.log("User Disconnected");
 

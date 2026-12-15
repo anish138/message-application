@@ -6,13 +6,18 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useEffect } from "react";
 
+import { useContext } from "react";
+import { LoginContext } from "../routes/approuter.jsx";
+
 export function Login() {
+
+    const {setLoginUserId} = useContext(LoginContext)
 
     const [eye, setEye] = useState(false);
     const [loadding, setLoadding] = useState(false);
     const [timer, setTimer] = useState(0);
     const [limitmsg, setLimitmsg] = useState({});
-    
+
 
     const navigate = useNavigate();
 
@@ -47,7 +52,9 @@ export function Login() {
 
                 const response = await API.post("/login", values);
 
-                console.log(response.data)
+                setLoginUserId(response.data?.data)
+
+                localStorage.setItem("loggeduserid",response.data?.data)
 
                 resetForm();
 

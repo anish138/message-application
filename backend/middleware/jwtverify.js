@@ -11,7 +11,7 @@ const accessverify = async (req,res, next) => {
 
         jwt.verify(tokencookie, process.env.ACCESS_SECRET_KEY, (error, decoded) => {
             if (error) {
-                return res.status(401).json({ message: "invalid expire token" })
+                return res.status(401).json({ message: "invalid expire token accc" })
             }
 
             req.user = decoded
@@ -36,11 +36,8 @@ const refreshverify = async (req, res, next) => {
 
         jwt.verify(tokencookie, process.env.REFRESH_SECRET_KEY, (error, decoded) => {
             if (error) {
-                return res.status(400).json({ message: "invalid expire token" })
+                return res.status(400).json({ message: "invalid expire token ref" })
             }
-
-
-            console.log(decoded);
 
             req.user = decoded
 

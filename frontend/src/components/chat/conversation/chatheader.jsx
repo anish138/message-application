@@ -1,25 +1,38 @@
 
-export function ChatHeader({ user }) {
+import { useContext, useEffect, useState } from "react";
+import ChatContext from "../chatlayout";
+import socket from "../../../socket/socket";
+
+
+
+export function ChatHeader() {
+
+    const { selectedUser } = useContext(ChatContext)
+
+    
 
     return (
         <div className="d-flex justify-content-between align-items-center p-3 bg-white border-bottom">
 
             {/* User Profile */}
-            <div className="d-flex align-items-center gap-3">
+            <div className="d-flex align-items-center gap-3"> 
 
-                <img
-                    src={user.image}
-                    alt={user.name}
-                    className="rounded-circle"
-                    width="45"
-                    height="45"
-                />
+                <div className=" rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3"
+                style={{
+                    width: "50px",
+                    height: "50px"
+                }}
+            >
+
+                {selectedUser?.name?.charAt(0)?.toUpperCase()}
+
+            </div>
 
                 <div>
-                    <h6 className="mb-0">{user.name}</h6>
-        
-                    <small className={user.status === "Online" ? "text-success" : "text-muted"}>
-                        {user.status}
+                    <h6 className="mb-0">{selectedUser.name}</h6>
+                    
+                    <small className={selectedUser.status === "Online" ? "text-success" : "text-muted"}>
+                        {selectedUser.status}
                     </small>
                 </div>
 
