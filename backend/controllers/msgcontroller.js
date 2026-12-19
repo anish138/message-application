@@ -10,7 +10,7 @@ const sendMessage = async (req, res) => {
 
         const senderId = req.user.id;
 
-        const { conversationid,content,type} = req.body;
+        const { conversationid, content, type } = req.body;
 
         if (!conversationid || !content) {
             return res.status(400).json({
@@ -34,15 +34,15 @@ const sendMessage = async (req, res) => {
             type: type || "text"
         });
 
-        await chatmodel.findByIdAndUpdate(conversationid, {lastmessage: message._id });
+        await chatmodel.findByIdAndUpdate(conversationid, { lastmessage: message._id });
 
-        const receiverId = chat.participants.find((id) =>id.toString() !== senderId.toString());
+        const receiverId = chat.participants.find((id) => id.toString() !== senderId.toString());
 
         const receiverSocketId = onlineUsers.get(receiverId.toString());
 
         if (receiverSocketId) {
 
-            io.to(receiverSocketId).emit("receive-message",message);
+            io.to(receiverSocketId).emit("receive-message", message);
 
         }
 
@@ -69,12 +69,7 @@ const getMessages = async (req, res) => {
 
         const { conversationid } = req.params;
 
-        const messages = await Msgmodel
-            .find({
-                conversationid
-            })
-            .populate("sender", "-password")
-            .sort({ createdAt: 1 });
+        const messages = await Msgmodel.find({ conversationid }).populate("sender", "-password").sort({ createdAt: 1 });
 
         return res.status(200).json({
             message: "messages fetched successfully",
@@ -91,4 +86,60 @@ const getMessages = async (req, res) => {
 
 };
 
-export { sendMessage, getMessages }
+
+const getallmsg = async (req, res) => {
+
+    try {
+        const sender = req.user.id;
+
+        
+        const conversations = await chatmodel.find({
+            participants: sender,
+            isgroup: false
+        }).populate("participants", "name username");
+
+        if (!conversations.length) {
+            return res.status(200).json({ data: [] });
+        }
+
+        const conversationIds = conversations.map(chat => chat._id);
+
+        
+        const messages = await Msgmodel.find({
+            conversationid: { $in: conversationIds }
+        }).sort({ createdAt: -1 });
+
+        
+        const result = conversations.map(chat => {
+
+            const otherUser = chat.participants.find(
+                user => user._id.toString() !== sender.toString()
+            );
+
+            const chatMessages = messages.filter(
+                message =>
+                    message.conversationid.toString() === chat._id.toString()
+            );
+
+            return {
+                conversationid: chat._id,
+                user: otherUser,
+                messages: chatMessages
+            };
+        });
+
+        return res.status(200).json({
+            data: result
+        });
+
+    } catch (error) {
+
+        return res.status(500).json({
+            message: error.message
+        });
+
+    }
+};
+
+
+export { sendMessage, getMessages, getallmsg }

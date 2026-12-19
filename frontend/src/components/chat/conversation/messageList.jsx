@@ -1,11 +1,19 @@
 
-import { useContext } from "react";
+import { useContext, useEffect, useRef } from "react";
 import ChatContext from "../chatlayout";
 import { MessageBubble } from "./messagebubble";
 
 export function MessageList() {
 
     const {messages} = useContext(ChatContext)
+
+    const scrollref = useRef(null)
+
+    useEffect(()=>{
+        if(scrollref.current){
+            scrollref.current?.scrollIntoView({behavior:"auto"})
+        }
+    },[messages])
 
     return (
         <div className="flex-grow-1 overflow-auto p-3">
@@ -20,6 +28,8 @@ export function MessageList() {
                     />
 
                 ))}
+
+                <div ref={scrollref}></div>
 
             </div>
 

@@ -1,38 +1,40 @@
 
-import { useContext, useEffect, useState } from "react";
+import { useContext } from "react";
 import ChatContext from "../chatlayout";
-import socket from "../../../socket/socket";
-
 
 
 export function ChatHeader() {
 
-    const { selectedUser } = useContext(ChatContext)
-
-    
+    const { selectedUser, onlineusers } = useContext(ChatContext)
 
     return (
         <div className="d-flex justify-content-between align-items-center p-3 bg-white border-bottom">
 
             {/* User Profile */}
-            <div className="d-flex align-items-center gap-3"> 
+            <div className="d-flex align-items-center gap-3">
 
                 <div className=" rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3"
-                style={{
-                    width: "50px",
-                    height: "50px"
-                }}
-            >
+                    style={{
+                        width: "50px",
+                        height: "50px"
+                    }}
+                >
 
-                {selectedUser?.name?.charAt(0)?.toUpperCase()}
+                    {selectedUser?.name?.charAt(0)?.toUpperCase()}
 
-            </div>
+                </div>
 
                 <div>
-                    <h6 className="mb-0">{selectedUser.name}</h6>
-                    
-                    <small className={selectedUser.status === "Online" ? "text-success" : "text-muted"}>
-                        {selectedUser.status}
+                    <h6 className="mb-0">{selectedUser?.name}</h6>
+
+                    <small className={onlineusers.includes(selectedUser?._id)
+                        ? "text-primary"
+                        : "text-secondary"
+                    }>
+                        {onlineusers.includes(selectedUser?._id)
+                            ? "Online"
+                            : "Offline"
+                        }
                     </small>
                 </div>
 

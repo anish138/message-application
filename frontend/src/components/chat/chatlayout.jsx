@@ -13,8 +13,6 @@ export function ChatLayout() {
 
     const { LoginUserId } = useContext(LoginContext);
 
-    console.log(LoginUserId)
-
     const [users, setUsers] = useState([]);
 
     const [selectedUser, setSelectedUser] = useState(null);
@@ -25,7 +23,13 @@ export function ChatLayout() {
 
     const [apiupdate, setApiUpdate] = useState(true);
 
-    const [onlineusers, setOnlineusers] = useState([])
+    const [onlineusers, setOnlineusers] = useState([]);
+
+    const [searchuser, setsearchuser] = useState([]);
+
+    const [isSearching, setIsSearching] = useState(false);
+
+    const [allMessages, setAllMessages] = useState([]);
 
     // Load Users
 
@@ -127,7 +131,19 @@ export function ChatLayout() {
 
     };
 
-    // Socket Connect
+
+    const fetchAllMessages = async () => {
+        try {
+            const response = await API.get("/msg");
+
+            setAllMessages(response.data.data);
+
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+
 
     useEffect(() => {
 
@@ -140,6 +156,8 @@ export function ChatLayout() {
             console.log("Socket Connected", socket.id);
 
             fetchUsers();
+
+            fetchAllMessages();
 
             socket.emit("join", LoginUserId);
 
@@ -157,7 +175,7 @@ export function ChatLayout() {
 
     }, [LoginUserId]);
 
-    // Receive Message
+
 
     useEffect(() => {
 
@@ -198,7 +216,7 @@ export function ChatLayout() {
 
         <div className="container-fluid vh-100 bg-light p-0">
 
-            <ChatContext.Provider value={{ users, selectedUser, currentChat, messages, sendMessage, handleSelectUser, LoginUserId, setApiUpdate,onlineusers }} >
+            <ChatContext.Provider value={{ users, selectedUser, currentChat, messages, sendMessage, handleSelectUser, LoginUserId, setApiUpdate, onlineusers, searchuser, setsearchuser, isSearching, setIsSearching,allMessages }} >
 
                 <div className="row g-0 h-100">
 

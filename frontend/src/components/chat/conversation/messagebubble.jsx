@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useEffect, useRef } from "react";
 import ChatContext from "../chatlayout";
 
 export function MessageBubble({ message }) {
@@ -8,6 +8,7 @@ export function MessageBubble({ message }) {
     const senderId = message?.sender?._id || message?.sender;
 
     const verifyuser = senderId === LoginUserId;
+
 
     return (
 
@@ -20,9 +21,11 @@ export function MessageBubble({ message }) {
                 }}
             >
 
-                <div className="text-break" >
+                <div className="text-break"  >
+                
+                        {message?.content}
+                   
 
-                    {message?.content}
 
                 </div>
 
